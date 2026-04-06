@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="utf-8"/>
+<title>Dijkstra Animation</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+#map{
+height:100vh;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<script>
+
+var map = L.map('map').setView([26.9124,75.7873],13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:19
+}).addTo(map);
+
+fetch("dijkstra_exploration.json")
+.then(res => res.json())
+.then(data => {
+
+let explored = data.explored;
+let path = data.path;
+
+L.marker(data.start).addTo(map).bindPopup("Start");
+L.marker(data.end).addTo(map).bindPopup("Destination");
+
+let i = 0;
+
+function animate(){
+
+    for(let j = 0; j < 100 && i < explored.length; j++){
+
+        L.polyline(explored[i],{
+            color:"blue",
+            weight:2,
+            opacity:0.6
+        }).addTo(map);
+
+        i++;
+    }
+
+    if(i < explored.length){
+
+        setTimeout(animate,1);
+    }
+
+    else{
+
+        L.polyline(path,{
+            color:"red",
+            weight:6
+        }).addTo(map);
+
+    }
+
+}
+
+animate();
+
+});
+
+</script>
+
+</body>
+</html>
